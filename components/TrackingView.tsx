@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Truck, Phone, Navigation, MapPin } from 'lucide-react';
 
@@ -72,14 +73,14 @@ export const TrackingView: React.FC = () => {
             <div className="bg-white rounded-[32px] p-5 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] border border-gray-50">
                  <div className="flex items-center gap-4 mb-6">
                      <div className="w-14 h-14 relative">
-                         <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100" alt="Driver" className="w-full h-full rounded-full object-cover border-2 border-white shadow-md" />
+                         <img src="https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?auto=format&fit=crop&q=80&w=100" alt="Driver" className="w-full h-full rounded-full object-cover border-2 border-white shadow-md" />
                          <div className="absolute bottom-0 right-0 bg-green-500 w-4 h-4 rounded-full border-2 border-white"></div>
                      </div>
                      <div className="flex-1">
-                         <h3 className="font-bold text-gray-800 text-lg">Hoàng Nam</h3>
+                         <h3 className="font-bold text-gray-800 text-lg">Giang Văn Chuyên</h3>
                          <p className="text-gray-500 text-sm flex items-center gap-1">
                              <span className="bg-yellow-100 text-yellow-700 px-1.5 rounded text-[10px] font-bold">5.0 ★</span>
-                             • Chuyên viên kỹ thuật
+                             • Chuyên gia kỹ thuật
                          </p>
                      </div>
                      <div className="flex gap-2">

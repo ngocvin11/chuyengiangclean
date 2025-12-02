@@ -1,13 +1,15 @@
 
-import React, { useState } from 'react';
-import { HomeView } from './components/HomeView';
-import { ChatView } from './components/ChatView';
-import { BookingView } from './components/BookingView';
-import { TrackingView } from './components/TrackingView';
-import { ServiceDetailView } from './components/ServiceDetailView';
+import React, { useState, Suspense, lazy, useEffect } from 'react';
 import { BottomNavigation } from './components/Navigation';
 import { ServiceType, ServiceItem, ViewState, PricingPackage } from './types';
-import { User, QrCode, CreditCard, ChevronRight } from 'lucide-react';
+import { User, QrCode, CreditCard, ChevronRight, Loader2, Sparkles, LogOut, Settings, Bell, Wifi, WifiOff } from 'lucide-react';
+
+// Lazy Load Components for Performance
+const HomeView = lazy(() => import('./components/HomeView').then(module => ({ default: module.HomeView })));
+const ChatView = lazy(() => import('./components/ChatView').then(module => ({ default: module.ChatView })));
+const BookingView = lazy(() => import('./components/BookingView').then(module => ({ default: module.BookingView })));
+const TrackingView = lazy(() => import('./components/TrackingView').then(module => ({ default: module.TrackingView })));
+const ServiceDetailView = lazy(() => import('./components/ServiceDetailView').then(module => ({ default: module.ServiceDetailView })));
 
 const SERVICES: ServiceItem[] = [
   {
@@ -16,7 +18,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Giặt Sofa Cao Cấp',
     description: 'Làm sạch sâu, khử khuẩn nano bạc, phục hồi màu sắc.',
     priceStart: 350000,
-    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=1200',
     icon: 'sofa',
     rating: 4.9,
     ratingCount: 128,
@@ -34,7 +36,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Vệ sinh Đệm Ngủ',
     description: 'Loại bỏ mạt bụi, nấm mốc, an toàn cho da nhạy cảm.',
     priceStart: 350000,
-    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1631049552057-403cdb8f0658?auto=format&fit=crop&q=80&w=1200',
     icon: 'bed',
     rating: 4.8,
     ratingCount: 95,
@@ -51,7 +53,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Giặt Rèm Công Nghệ Đức',
     description: 'Tháo lắp trong ngày, công nghệ hấp thơm, là phẳng.',
     priceStart: 350000,
-    image: 'https://plus.unsplash.com/premium_photo-1680100256127-e73d3f1f3376?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=1200',
     icon: 'blinds',
     rating: 5.0,
     ratingCount: 42,
@@ -69,7 +71,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Giặt Thảm Trang Trí',
     description: 'Chăm sóc sợi thảm cao cấp (Lông cừu, Len, Sợi dệt).',
     priceStart: 350000,
-    image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80&w=1200',
     icon: 'rug',
     rating: 4.7,
     ratingCount: 38,
@@ -87,7 +89,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Giặt Ghế & Nội Thất Ô Tô',
     description: 'Vệ sinh sâu ghế nỉ/da, trần, sàn. Khử mùi hôi nội thất.',
     priceStart: 500000,
-    image: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&q=80&w=1200',
     icon: 'car_seat',
     rating: 4.9,
     ratingCount: 56,
@@ -105,7 +107,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Spa Giày Hiệu & Sneaker',
     description: 'Chăm sóc giày chuyên sâu, chiếu UV, phục hồi form dáng.',
     priceStart: 80000,
-    image: 'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=1200',
     icon: 'shoe',
     rating: 4.8,
     ratingCount: 215,
@@ -123,7 +125,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Giặt Hấp Chăn Ga Gối',
     description: 'Giặt riêng từng máy, nước giặt hữu cơ, sấy thơm.',
     priceStart: 120000,
-    image: 'https://images.unsplash.com/photo-1616627781431-23b776aad6b2?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1522771753035-4a503562639b?auto=format&fit=crop&q=80&w=1200',
     icon: 'bedding',
     rating: 4.9,
     ratingCount: 180,
@@ -141,7 +143,7 @@ const SERVICES: ServiceItem[] = [
     name: 'Vệ Sinh Nhà Trọn Gói',
     description: 'Tổng vệ sinh nhà ở, căn hộ, sau xây dựng chi tiết.',
     priceStart: 1800000,
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1584622050111-993a426fbf0a?auto=format&fit=crop&q=80&w=1200',
     icon: 'full_house',
     rating: 5.0,
     ratingCount: 24,
@@ -155,11 +157,55 @@ const SERVICES: ServiceItem[] = [
   }
 ];
 
+// Premium Skeleton Loading Screen with clearer structure
+const SkeletonScreen = () => (
+  <div className="flex flex-col h-[100dvh] bg-white p-5 animate-pulse">
+      {/* Header Skeleton */}
+      <div className="flex justify-between items-center mb-6 pt-safe">
+          <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+              <div className="space-y-1">
+                  <div className="w-16 h-2 rounded bg-gray-200"></div>
+                  <div className="w-24 h-4 rounded bg-gray-200"></div>
+              </div>
+          </div>
+          <div className="w-9 h-9 rounded-full bg-gray-200"></div>
+      </div>
+      
+      {/* Hero Skeleton */}
+      <div className="w-full h-40 rounded-[24px] bg-gray-200 mb-6"></div>
+      
+      {/* List Skeleton */}
+      <div className="flex gap-4 overflow-hidden mt-4">
+          <div className="w-64 h-72 rounded-[24px] bg-gray-200 shrink-0"></div>
+          <div className="w-64 h-72 rounded-[24px] bg-gray-200 shrink-0"></div>
+      </div>
+  </div>
+);
+
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.HOME);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [selectedPackage, setSelectedPackage] = useState<PricingPackage | null>(null);
   const [isCardFlipped, setIsCardFlipped] = useState(false);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [showOnlineToast, setShowOnlineToast] = useState(false);
+
+  useEffect(() => {
+    const handleOnline = () => {
+        setIsOffline(false);
+        setShowOnlineToast(true);
+        setTimeout(() => setShowOnlineToast(false), 3000);
+    };
+    const handleOffline = () => setIsOffline(true);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+        window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const handleSelectService = (service: ServiceItem) => {
     setSelectedService(service);
@@ -217,76 +263,82 @@ const App: React.FC = () => {
         return <TrackingView />;
       case ViewState.PROFILE:
         return (
-            <div className="flex flex-col items-center pt-10 px-6 animate-fade-in pb-32">
-                <h1 className="text-2xl font-bold text-gray-800 mb-8">Thẻ thành viên</h1>
+            <div className="flex flex-col items-center pt-safe px-6 animate-fade-in pb-32 bg-gray-50 min-h-screen">
+                <div className="w-full flex justify-between items-center mb-8 mt-4">
+                    <h1 className="text-2xl font-bold text-gray-800">Tài khoản</h1>
+                    <button className="p-2 bg-white rounded-full shadow-sm text-gray-500"><Settings className="w-5 h-5" /></button>
+                </div>
                 
-                {/* 3D Flip Card */}
+                {/* Premium Digital Member Card */}
                 <div 
-                    className="group w-full max-w-sm h-56 cursor-pointer perspective-1000"
+                    className="group w-full max-w-sm h-[220px] cursor-pointer perspective-1000 mb-8"
                     onClick={() => setIsCardFlipped(!isCardFlipped)}
                 >
                     <div className={`relative w-full h-full duration-700 transform-style-3d transition-transform ${isCardFlipped ? 'rotate-y-180' : ''}`}>
-                        {/* Front */}
-                        <div className="absolute w-full h-full backface-hidden bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-6 shadow-2xl shadow-blue-900/40 text-white flex flex-col justify-between overflow-hidden">
-                             {/* Gold Texture Overlay */}
-                             <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                        {/* Front - Matte Black Premium Look */}
+                        <div className="absolute w-full h-full backface-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-black rounded-[24px] p-6 shadow-2xl shadow-gray-400 text-white flex flex-col justify-between overflow-hidden border border-gray-700">
+                             {/* Ambient Light Effect */}
+                             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-yellow-500/20 to-transparent blur-3xl rounded-full pointer-events-none"></div>
                              
                              <div className="flex justify-between items-start relative z-10">
                                  <div>
-                                     <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-1">Thành viên hạng</p>
-                                     <h3 className="text-yellow-400 text-xl font-bold flex items-center gap-2">
-                                         <span className="text-2xl">👑</span> GOLD MEMBER
+                                     <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-500 text-lg font-bold flex items-center gap-2">
+                                         CHUYEN GIANG
                                      </h3>
+                                     <p className="text-gray-400 text-[10px] tracking-[0.2em] uppercase">Premium Member</p>
                                  </div>
-                                 <QrCode className="w-8 h-8 text-white opacity-80" />
+                                 <Sparkles className="w-6 h-6 text-yellow-400 opacity-80 animate-pulse" />
                              </div>
                              
                              <div className="relative z-10">
-                                 <p className="font-mono text-lg tracking-wider opacity-90 mb-2">**** **** **** 8839</p>
+                                 <div className="flex items-center gap-3 mb-4">
+                                     <div className="bg-yellow-500/10 border border-yellow-500/30 px-3 py-1 rounded-full backdrop-blur-md">
+                                         <p className="text-yellow-400 font-bold text-sm tracking-widest">GOLD TIER</p>
+                                     </div>
+                                 </div>
+                                 <p className="font-mono text-xl tracking-widest opacity-90 mb-2 text-gray-200">**** **** 8839</p>
                                  <div className="flex justify-between items-end">
                                      <div>
-                                         <p className="text-[10px] text-gray-400 uppercase">Chủ thẻ</p>
-                                         <p className="font-bold">NGUYEN VAN A</p>
+                                         <p className="text-[9px] text-gray-500 uppercase font-bold mb-0.5">CHỦ THẺ</p>
+                                         <p className="font-medium tracking-wide">NGUYEN VAN A</p>
                                      </div>
                                      <div className="text-right">
-                                         <p className="text-[10px] text-gray-400 uppercase">Điểm tích lũy</p>
-                                         <p className="font-bold text-yellow-400">1,250 Điểm</p>
+                                         <p className="text-[9px] text-gray-500 uppercase font-bold mb-0.5">ĐIỂM TÍCH LŨY</p>
+                                         <p className="font-bold text-yellow-400 text-lg">1,250</p>
                                      </div>
                                  </div>
                              </div>
                         </div>
 
-                        {/* Back */}
-                        <div className="absolute w-full h-full backface-hidden rotate-y-180 bg-gradient-to-bl from-blue-900 to-slate-900 rounded-3xl p-6 shadow-2xl text-white flex flex-col justify-center items-center">
-                            <div className="text-center">
-                                <QrCode className="w-24 h-24 text-white mx-auto mb-4 bg-white p-2 rounded-lg" />
-                                <p className="text-sm font-medium opacity-80">Quét mã để tích điểm</p>
-                                <p className="text-xs text-gray-400 mt-2">Mã thành viên: CG-88392-VN</p>
+                        {/* Back - QR Code */}
+                        <div className="absolute w-full h-full backface-hidden rotate-y-180 bg-white rounded-[24px] p-6 shadow-xl border border-gray-100 flex flex-col justify-center items-center">
+                            <div className="text-center w-full h-full flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl">
+                                <QrCode className="w-32 h-32 text-gray-800 mb-4" />
+                                <p className="text-sm font-bold text-gray-800">Quét mã để tích điểm</p>
+                                <p className="text-xs text-gray-400 mt-1">Mã thành viên: CG-88392-VN</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Menu Options */}
-                <div className="w-full mt-10 space-y-3">
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer hover:bg-gray-50 active:scale-98 transition-all">
-                        <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600">
-                                <User className="w-5 h-5" />
+                <div className="w-full space-y-3 px-2">
+                    {[
+                        { icon: User, label: 'Thông tin cá nhân', color: 'text-blue-600', bg: 'bg-blue-50' },
+                        { icon: CreditCard, label: 'Phương thức thanh toán', color: 'text-purple-600', bg: 'bg-purple-50' },
+                        { icon: Bell, label: 'Cài đặt thông báo', color: 'text-orange-600', bg: 'bg-orange-50' },
+                        { icon: LogOut, label: 'Đăng xuất', color: 'text-red-600', bg: 'bg-red-50' },
+                    ].map((item, idx) => (
+                        <button key={idx} className="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between hover:bg-gray-50 active:scale-[0.98] transition-all">
+                            <div className="flex items-center gap-4">
+                                <div className={`w-10 h-10 ${item.bg} rounded-full flex items-center justify-center ${item.color}`}>
+                                    <item.icon className="w-5 h-5" />
+                                </div>
+                                <span className="font-bold text-gray-700 text-sm">{item.label}</span>
                             </div>
-                            <span className="font-bold text-gray-700">Thông tin cá nhân</span>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                    <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer hover:bg-gray-50 active:scale-98 transition-all">
-                        <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-600">
-                                <CreditCard className="w-5 h-5" />
-                            </div>
-                            <span className="font-bold text-gray-700">Phương thức thanh toán</span>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </div>
+                            <ChevronRight className="w-5 h-5 text-gray-300" />
+                        </button>
+                    ))}
                 </div>
             </div>
         );
@@ -296,19 +348,43 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen flex items-center justify-center font-sans">
-      <div className="w-full max-w-[430px] bg-white h-[100dvh] md:h-[850px] md:rounded-[45px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] overflow-hidden relative flex flex-col md:border-[8px] md:border-white">
-        <div className="hidden md:flex justify-between items-center px-8 py-3 bg-white text-gray-800 text-xs font-bold z-50 absolute top-0 left-0 right-0">
+    <div className="bg-gray-100 min-h-screen flex items-center justify-center font-sans overflow-hidden">
+      <div className="w-full max-w-[430px] bg-white h-[100dvh] md:h-[880px] md:rounded-[40px] shadow-[0_30px_60px_-10px_rgba(0,0,0,0.3)] overflow-hidden relative flex flex-col md:border-[8px] md:border-gray-900 ring-1 ring-gray-900/5">
+        
+        {/* Offline Global Banner */}
+        {isOffline && (
+            <div className="fixed top-0 left-0 right-0 z-[100] bg-gray-900/95 backdrop-blur-md text-white text-xs font-bold py-2.5 px-4 text-center flex items-center justify-center gap-2 shadow-lg animate-fade-in border-b border-white/10">
+                <WifiOff className="w-3 h-3 text-red-400" />
+                Mất kết nối mạng. Đang thử kết nối lại...
+            </div>
+        )}
+        
+        {/* Online Restore Toast */}
+        {showOnlineToast && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-full shadow-lg flex items-center gap-2 animate-fade-in-up">
+                <Wifi className="w-3 h-3" />
+                Đã khôi phục kết nối
+            </div>
+        )}
+
+        {/* Mobile Status Bar Simulator (Hidden on actual mobile) */}
+        <div className="hidden md:flex justify-between items-center px-8 py-3 bg-white text-gray-900 text-xs font-bold z-50 absolute top-0 left-0 right-0 rounded-t-[32px]">
             <span>09:41</span>
             <div className="flex gap-1.5">
-                <div className="w-4 h-2.5 bg-gray-800 rounded-[2px]"></div>
-                <div className="w-4 h-2.5 bg-gray-800 rounded-[2px]"></div>
-                <div className="w-5 h-2.5 bg-gray-800 rounded-[2px]"></div>
+                <div className="w-4 h-2.5 bg-gray-900 rounded-[2px]"></div>
+                <div className="w-4 h-2.5 bg-gray-900 rounded-[2px]"></div>
+                <div className="w-5 h-2.5 bg-gray-900 rounded-[2px]"></div>
             </div>
         </div>
-        <div className="flex-1 overflow-y-auto no-scrollbar bg-slate-50 relative scroll-smooth md:pt-8">
-           {renderContent()}
+        
+        {/* Main Content Area */}
+        <div className="flex-1 overflow-y-auto no-scrollbar bg-slate-50 relative scroll-smooth md:pt-8 overscroll-none">
+           <Suspense fallback={<SkeletonScreen />}>
+              {renderContent()}
+           </Suspense>
         </div>
+
+        {/* Bottom Nav - Only show on main tabs */}
         {(currentView === ViewState.HOME || currentView === ViewState.TRACKING || currentView === ViewState.PROFILE) && (
           <BottomNavigation currentView={currentView} setView={setCurrentView} />
         )}

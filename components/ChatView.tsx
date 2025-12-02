@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, User, Sparkles, ChevronLeft } from 'lucide-react';
-import { ChatMessage, ViewState } from '../types';
+import { Send, ChevronLeft, Bot } from 'lucide-react';
+import { ChatMessage } from '../types';
 import { sendMessageToGemini } from '../services/geminiService';
 
 interface ChatViewProps {
@@ -13,7 +13,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
     {
       id: '1',
       role: 'model',
-      text: 'Xin chào! Em là Chuyên Giang AI 🐻. Anh/Chị đang cần tư vấn vệ sinh Sofa, Đệm hay Rèm cửa ạ?',
+      text: 'Chào Anh/Chị! Em là Giang Văn Chuyên - Chuyên gia kỹ thuật tại Chuyên Giang Premium. Em có thể tư vấn giải pháp làm sạch nào cho gia đình mình hôm nay ạ? (Sofa, Đệm, Rèm hay Nội thất xe?) 💎',
       timestamp: new Date()
     }
   ]);
@@ -63,10 +63,10 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
   };
 
   const suggestions = [
-    "Giá giặt sofa nỉ?",
-    "Giặt đệm mất bao lâu?",
-    "Có an toàn cho bé không?",
-    "Đặt lịch chủ nhật"
+    "Báo giá giặt sofa da thật?",
+    "Vết mực trên ghế nỉ có sạch không?",
+    "Công nghệ Nano Bạc là gì?",
+    "Nhà có trẻ sơ sinh dùng hóa chất nào?"
   ];
 
   return (
@@ -76,31 +76,31 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
         <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full text-gray-600 active:scale-95 transition-transform">
            <ChevronLeft className="w-6 h-6" />
         </button>
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
-           <span className="text-xl">🐻</span>
+        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center shadow-md border-2 border-white">
+           <Bot className="w-6 h-6 text-white" />
         </div>
         <div>
-           <h1 className="font-bold text-gray-800">Trợ lý Chuyên Giang</h1>
-           <p className="text-xs text-green-500 flex items-center gap-1 font-medium">
-             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
-             Đang hoạt động
+           <h1 className="font-bold text-gray-800 text-sm">Chuyên Gia Kỹ Thuật</h1>
+           <p className="text-xs text-blue-600 flex items-center gap-1 font-medium bg-blue-50 px-2 py-0.5 rounded-full w-fit mt-0.5 border border-blue-100">
+             <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+             Trực tuyến 24/7
            </p>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+      <div className="flex-1 overflow-y-auto p-4 space-y-5 bg-slate-50">
         {messages.map((msg) => (
           <div key={msg.id} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'model' && (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm mt-1">
-                    <span className="text-xs">🐻</span>
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-sm mt-1 border border-white">
+                    <Bot className="w-4 h-4 text-white" />
                 </div>
             )}
-            <div className={`max-w-[80%] p-3.5 rounded-2xl shadow-sm text-sm leading-relaxed ${
+            <div className={`max-w-[85%] p-4 rounded-2xl shadow-sm text-sm leading-relaxed ${
               msg.role === 'user' 
                 ? 'bg-blue-600 text-white rounded-br-none' 
-                : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
+                : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
             }`}>
               {msg.text}
             </div>
@@ -109,11 +109,11 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
         
         {isLoading && (
           <div className="flex justify-start gap-3 animate-fade-in">
-             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm mt-1">
-                <span className="text-xs">🐻</span>
+             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-sm mt-1 border border-white">
+                <Bot className="w-4 h-4 text-white" />
              </div>
-             <div className="bg-white p-4 rounded-2xl rounded-bl-none shadow-sm border border-gray-100 flex items-center gap-3">
-                <span className="text-xs text-gray-500 font-medium italic">Đang trả lời...</span>
+             <div className="bg-white p-4 rounded-2xl rounded-bl-none shadow-sm border border-gray-200 flex items-center gap-3">
+                <span className="text-xs text-gray-500 font-medium italic">Đang tham vấn kỹ thuật...</span>
                 <div className="flex gap-1">
                   <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-[bounce_1s_infinite]"></div>
                   <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-[bounce_1s_infinite_200ms]"></div>
@@ -126,7 +126,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
       </div>
 
       {/* Suggestions & Input */}
-      <div className="bg-white border-t border-gray-100 p-4 pb-6">
+      <div className="bg-white border-t border-gray-100 p-4 pb-6 shadow-[0_-10px_30px_rgba(0,0,0,0.03)] z-20">
          {/* Smart Suggestions */}
          {messages.length < 4 && !isLoading && (
              <div className="flex gap-2 overflow-x-auto no-scrollbar mb-4 pb-1">
@@ -134,7 +134,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
                    <button 
                       key={idx} 
                       onClick={() => setInputText(sugg)}
-                      className="whitespace-nowrap px-4 py-2 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-100 hover:bg-blue-100 transition-colors active:scale-95"
+                      className="whitespace-nowrap px-4 py-2 bg-gray-50 text-gray-700 text-xs font-bold rounded-full border border-gray-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition-all active:scale-95"
                    >
                       {sugg}
                    </button>
@@ -154,7 +154,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ onBack }) => {
             <button 
                onClick={handleSend}
                disabled={isLoading || !inputText.trim()}
-               className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white p-3.5 rounded-full transition-all active:scale-90 shadow-md shadow-blue-200"
+               className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white p-3.5 rounded-full transition-all active:scale-90 shadow-lg shadow-blue-200"
             >
                <Send className="w-5 h-5" />
             </button>
