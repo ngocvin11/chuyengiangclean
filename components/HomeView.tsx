@@ -1,7 +1,7 @@
-
-import React, { useState, memo } from 'react';
-import { ServiceItem, ViewState } from '../types';
-import { Sparkles, ArrowRight, ShieldCheck, Clock, Star, Armchair, BedDouble, Blinds, Layers, Footprints, Shirt, Home, Car, Bell, Search, Phone, ChevronRight, X, Info, Droplets, Award, Zap } from 'lucide-react';
+import React, { useState, memo, useMemo, useRef } from 'react';
+import { ServiceItem, ViewState, ServiceType } from '../types';
+import { Sparkles, ArrowRight, Star, Armchair, BedDouble, Blinds, Layers, Footprints, Shirt, Home, Car, Bell, Search, X, Mic, MicOff, ChevronRight, Sun, CalendarCheck } from 'lucide-react';
+import { playSound } from '../services/soundService';
 
 interface HomeViewProps {
   services: ServiceItem[];
@@ -9,8 +9,7 @@ interface HomeViewProps {
   onChangeView: (view: ViewState) => void;
 }
 
-// Memoized Service Card for Performance
-const ServiceCard = memo(({ service, onClick }: { service: ServiceItem, onClick: () => void }) => {
+const ServiceCard = memo(({ service, onClick, highlightQuery, isListView }: { service: ServiceItem, onClick: () => void, highlightQuery?: string, isListView?: boolean }) => {
     const getServiceIcon = (iconName: string) => {
         switch (iconName) {
             case 'sofa': return <Armchair className="w-5 h-5" />;
@@ -27,30 +26,44 @@ const ServiceCard = memo(({ service, onClick }: { service: ServiceItem, onClick:
 
     return (
         <div 
-          onClick={onClick}
-          className="min-w-[280px] snap-center animate-fade-in-up group"
+          onClick={() => { playSound('click'); onClick(); }}
+          className={`${isListView ? 'w-full mb-3' : 'min-w-[260px] w-[260px] snap-center'} animate-fade-in-up group perspective-1000 cursor-pointer`}
         >
-          <div className="bg-white rounded-[24px] shadow-sm hover:shadow-md border border-gray-100 cursor-pointer active:scale-[0.98] transition-all duration-300 overflow-hidden h-full flex flex-col">
-            <div className="h-44 relative bg-gray-100 overflow-hidden">
-              <img src={`${service.image}&fm=webp&q=70`} alt={service.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-              <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md p-2 rounded-xl text-blue-600 shadow-sm z-10">
-                  {getServiceIcon(service.icon)}
-              </div>
-              <div className="absolute bottom-3 left-3 bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-lg text-white text-[10px] font-bold border border-white/20">
-                  <span className="flex items-center gap-1"><Star className="w-3 h-3 fill-yellow-400 text-yellow-400" /> {service.rating}</span>
-              </div>
+          <div className={`bg-white rounded-[24px] border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.15)] transition-all duration-300 ease-out group-hover:-translate-y-1 overflow-hidden h-full flex flex-col relative active:scale-[0.98]`}>
+            
+            {/* Image Container */}
+            <div className={`${isListView ? 'w-24 h-24 m-3 rounded-xl' : 'h-48'} relative bg-gray-100 overflow-hidden shrink-0`}>
+              <img src={`${service.image}&fm=webp&q=80`} alt={service.name} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 will-change-transform" loading="lazy" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
+              
+              {!isListView && (
+                  <>
+                    <div className="absolute top-3 left-3 z-10 w-10 h-10 bg-white/20 backdrop-blur-xl rounded-xl flex items-center justify-center text-white border border-white/30 shadow-sm animate-float">
+                        {getServiceIcon(service.icon)}
+                    </div>
+                    <div className="absolute bottom-3 left-3 right-3 z-10 flex justify-between items-end">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-white">
+                            <Star className="w-3 h-3 text-amber-400 fill-amber-400" /> {service.rating}
+                        </div>
+                    </div>
+                  </>
+              )}
             </div>
-            <div className="p-5 flex-1 flex flex-col">
-              <div className="mb-2">
-                  <h3 className="font-bold text-base text-gray-800 leading-tight mb-1 group-hover:text-blue-600 transition-colors">{service.name}</h3>
-                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{service.description}</p>
+
+            <div className="p-5 flex-1 flex flex-col justify-between bg-white relative z-20">
+              <div>
+                  <h3 className={`font-bold text-slate-800 leading-tight mb-2 group-hover:text-blue-600 transition-colors ${isListView ? 'text-sm' : 'text-lg'}`}>
+                      {service.name}
+                  </h3>
+                  {!isListView && <p className="text-xs text-slate-500 line-clamp-2 font-medium leading-relaxed opacity-80">{service.description}</p>}
               </div>
-              <div className="mt-auto pt-4 border-t border-gray-50 flex justify-between items-center">
-                  <div className="flex flex-col">
-                      <span className="text-[10px] text-gray-400 uppercase font-bold">Giá từ</span>
-                      <span className="text-blue-600 font-bold text-base">{service.priceStart.toLocaleString()}đ</span>
+              
+              <div className={`mt-4 pt-4 border-t border-gray-50 flex justify-between items-end ${isListView ? 'hidden' : ''}`}>
+                  <div>
+                      <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-0.5">Khởi điểm</p>
+                      <p className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-500 font-extrabold text-xl tracking-tight">{service.priceStart.toLocaleString()}đ</p>
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
                       <ArrowRight className="w-4 h-4" />
                   </div>
               </div>
@@ -60,161 +73,212 @@ const ServiceCard = memo(({ service, onClick }: { service: ServiceItem, onClick:
     );
 });
 
+const WeatherWidget = () => {
+    return (
+        <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl border border-white/20 rounded-[20px] p-3 text-white shadow-lg max-w-fit">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-300 to-orange-400 rounded-xl flex items-center justify-center shadow-lg animate-float" style={{ animationDelay: '1s' }}>
+                <Sun className="w-6 h-6 text-white" />
+            </div>
+            <div>
+                <p className="text-[10px] font-semibold text-blue-100 tracking-wide uppercase">Hà Nội • Hôm nay</p>
+                <p className="text-sm font-bold text-white">Nắng đẹp, giặt ngay! ☀️</p>
+            </div>
+        </div>
+    );
+};
+
 export const HomeView: React.FC<HomeViewProps> = ({ services, onSelectService, onChangeView }) => {
   const [showNotifications, setShowNotifications] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('ALL');
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const categories = [
+      { id: 'ALL', label: 'Tất cả' },
+      { id: ServiceType.SOFA, label: 'Sofa' },
+      { id: ServiceType.MATTRESS, label: 'Đệm' },
+      { id: ServiceType.CURTAIN, label: 'Rèm' },
+      { id: ServiceType.CARPET, label: 'Thảm' },
+      { id: ServiceType.CAR_SEAT, label: 'Ô tô' },
+      { id: ServiceType.SHOE, label: 'Giày' },
+  ];
+
+  const filteredServices = services.filter(s => {
+      const matchesCategory = activeCategory === 'ALL' || s.type === activeCategory;
+      const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                           s.description.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+  });
+
+  const startListening = () => {
+      if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+          alert("Trình duyệt không hỗ trợ.");
+          return;
+      }
+      playSound('pop');
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.lang = 'vi-VN';
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+
+      recognitionRef.current.onstart = () => setIsListening(true);
+      recognitionRef.current.onend = () => setIsListening(false);
+      recognitionRef.current.onerror = (event: any) => {
+           console.error("Speech error", event);
+           setIsListening(false);
+           if (event.error === 'not-allowed') {
+               alert("Vui lòng cấp quyền micro để sử dụng tìm kiếm bằng giọng nói.");
+           } else {
+               playSound('error');
+           }
+      };
+      recognitionRef.current.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setSearchQuery(transcript);
+          playSound('success');
+      };
+      recognitionRef.current.start();
+  };
 
   return (
-    <div className="pb-32 animate-fade-in bg-slate-50 min-h-screen font-sans" onClick={() => showNotifications && setShowNotifications(false)}>
-      
-      {/* Immersive Hero Section */}
-      <div className="bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#0284c7] pt-safe pb-8 px-6 rounded-b-[40px] shadow-2xl shadow-blue-900/20 relative overflow-hidden">
-        {/* Background Decorative Elements */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl -ml-12 -mb-12 pointer-events-none"></div>
-
-        {/* Header Bar */}
-        <div className="relative z-10 flex justify-between items-center mb-8 pt-4">
-            <div className="flex items-center gap-3 active:opacity-80 transition-opacity" onClick={() => onChangeView(ViewState.PROFILE)}>
-                <div className="w-11 h-11 bg-white/10 backdrop-blur-md rounded-full p-0.5 border border-white/20 shadow-inner">
-                     <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" className="w-full h-full rounded-full object-cover" />
+    <div className="min-h-screen bg-[#F8FAFC] pb-24 font-sans selection:bg-blue-100">
+      {/* Hero Header */}
+      <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-600 pt-safe pb-8 px-5 rounded-b-[40px] shadow-xl relative overflow-hidden animate-gradient-xy">
+        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-pulse-slow"></div>
+        
+        {/* Top Nav */}
+        <div className="flex justify-between items-center mb-6 relative z-10 pt-2">
+            <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full border border-white/30 p-0.5 shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" className="w-full h-full rounded-full object-cover" />
                 </div>
                 <div>
-                    <p className="text-blue-200 text-xs font-medium mb-0.5">Xin chào,</p>
-                    <h1 className="text-white text-lg font-bold leading-none tracking-tight">Nguyễn Văn A</h1>
+                    <p className="text-blue-200 text-[10px] font-bold uppercase tracking-wider mb-0.5">Xin chào,</p>
+                    <h2 className="text-lg font-bold text-white tracking-tight">Anh A (Gold)</h2>
                 </div>
             </div>
-            <div className="flex gap-3">
-                <a href="tel:0368405694" className="w-10 h-10 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 hover:bg-white/20 active:scale-95 transition-all">
-                    <Phone className="w-5 h-5 text-white" />
-                </a>
-                <button onClick={(e) => { e.stopPropagation(); setShowNotifications(!showNotifications); }} className="w-10 h-10 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 relative hover:bg-white/20 active:scale-95 transition-all">
-                    <Bell className="w-5 h-5 text-white" />
-                    <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-[#1e3a8a]"></span>
+            <div className="relative">
+                <button 
+                    onClick={() => { playSound('click'); setShowNotifications(!showNotifications); }} 
+                    className="w-10 h-10 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/10 hover:bg-white/20 active:scale-95 transition-all relative"
+                >
+                    <Bell className="w-5 h-5" />
+                    <span className="absolute top-2.5 right-3 w-2 h-2 bg-red-500 rounded-full border border-white/50 animate-pop-in"></span>
                 </button>
+                {/* Notification Dropdown */}
+                {showNotifications && (
+                    <div className="absolute right-0 top-12 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50 animate-fade-in-up origin-top-right">
+                        <div className="p-3 border-b border-gray-50 flex justify-between items-center">
+                            <h3 className="font-bold text-gray-800 text-sm">Thông báo</h3>
+                            <button onClick={() => setShowNotifications(false)}><X className="w-4 h-4 text-gray-400"/></button>
+                        </div>
+                        <div className="max-h-60 overflow-y-auto">
+                            <div className="p-3 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors flex gap-3">
+                                <div className="w-8 h-8 bg-green-100 text-green-600 rounded-full flex items-center justify-center shrink-0"><CalendarCheck className="w-4 h-4"/></div>
+                                <div>
+                                    <p className="text-xs font-bold text-gray-800">Đặt lịch thành công</p>
+                                    <p className="text-[10px] text-gray-500 mt-0.5">Đơn hàng #CG8392 đã được xác nhận.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
-            
-            {/* Notifications Dropdown */}
-            {showNotifications && (
-                 <div className="absolute top-20 right-0 w-72 bg-white rounded-2xl shadow-xl z-50 p-2 animate-pop-in origin-top-right border border-gray-100 ring-1 ring-black/5">
-                     <div className="flex justify-between items-center px-3 py-2 border-b border-gray-50 mb-1">
-                        <p className="text-sm font-bold text-gray-800">Thông báo</p>
-                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">2 Mới</span>
-                     </div>
-                     <div className="space-y-1">
-                         <div className="p-3 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors flex gap-3">
-                             <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0 text-blue-600"><Award className="w-4 h-4"/></div>
-                             <div>
-                                <p className="text-xs font-bold text-gray-800">Khuyến mãi cuối tuần</p>
-                                <p className="text-[10px] text-gray-500 mt-0.5">Giảm 20% cho tất cả dịch vụ giặt sofa.</p>
-                             </div>
-                         </div>
-                         <div className="p-3 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors flex gap-3">
-                             <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0 text-green-600"><Zap className="w-4 h-4"/></div>
-                             <div>
-                                <p className="text-xs font-bold text-gray-800">Hệ thống bảo trì</p>
-                                <p className="text-[10px] text-gray-500 mt-0.5">Nâng cấp server từ 00:00 - 02:00.</p>
-                             </div>
-                         </div>
-                     </div>
-                 </div>
-            )}
         </div>
 
-        <div className="mb-8 relative z-10">
-             <h2 className="text-blue-100 text-xl font-light leading-tight mb-2">
-                Bạn muốn tìm kiếm <br/> <span className="font-bold text-white text-3xl tracking-tight">Dịch vụ gì?</span>
-             </h2>
-        </div>
-
-        {/* Search Bar */}
-        <div className="relative z-10">
-            <div className="bg-white/10 backdrop-blur-xl p-1.5 rounded-[20px] border border-white/20 shadow-lg flex items-center gap-2 group transition-all hover:bg-white/15">
-                <div className="bg-white p-2.5 rounded-[16px] text-blue-600 shadow-sm">
-                    <Search className="w-5 h-5" />
-                </div>
-                <div className="flex-1 px-2">
-                    <p className="text-white text-sm font-medium opacity-80 group-hover:opacity-100 transition-opacity">Tìm kiếm dịch vụ...</p>
-                </div>
-            </div>
+        {/* Dynamic Greeting & Weather */}
+        <div className="mb-6 relative z-10">
+            <h1 className="text-3xl font-extrabold text-white leading-tight mb-4 tracking-tight">
+                Không gian sống <br/> <span className="text-blue-200">Chuẩn 5 sao</span>
+            </h1>
+            <WeatherWidget />
         </div>
       </div>
 
-      {/* Floating Stats Pill */}
-      <div className="px-6 relative z-20 -mt-8 mb-8">
-        <div className="bg-white rounded-[24px] p-4 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] border border-gray-100 flex justify-between items-center animate-fade-in-up">
-            {[
-              { icon: ShieldCheck, label: 'Bảo hành', sub: '100%', color: 'text-green-500', bg: 'bg-green-50' },
-              { icon: Clock, label: 'Tốc độ', sub: '24/7', color: 'text-blue-500', bg: 'bg-blue-50' },
-              { icon: Star, label: 'Uy tín', sub: '5.0', color: 'text-orange-500', bg: 'bg-orange-50' },
-            ].map((item, index) => (
-              <div key={index} className="flex flex-col items-center gap-2 flex-1">
-                  <div className={`w-10 h-10 ${item.bg} rounded-full flex items-center justify-center ${item.color}`}>
-                    <item.icon className="w-5 h-5" />
-                  </div>
-                  <div className="text-center">
-                      <span className="block text-xs text-gray-800 font-bold">{item.label}</span>
-                  </div>
+      {/* Floating Search Bar */}
+      <div className="px-5 -mt-6 relative z-20 mb-6">
+          <div className="bg-white rounded-2xl shadow-[0_15px_30px_-5px_rgba(0,0,0,0.06)] p-2 flex items-center gap-2 border border-white/50 ring-1 ring-black/5 animate-fade-in-up">
+              <div className="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-400">
+                  <Search className="w-5 h-5" />
               </div>
-            ))}
-        </div>
-      </div>
-
-      {/* Services List */}
-      <div className="mt-4">
-        <div className="flex justify-between items-end px-6 mb-4">
-          <div>
-              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                Dịch vụ nổi bật
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">Giải pháp làm sạch toàn diện</p>
+              <input 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm dịch vụ (Sofa, Đệm...)" 
+                  className="flex-1 bg-transparent text-sm font-medium text-gray-800 placeholder:text-gray-400 outline-none"
+              />
+              <button 
+                  onClick={startListening}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${isListening ? 'bg-red-50 text-red-500 animate-pulse' : 'bg-blue-50 text-blue-600'}`}
+              >
+                  {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              </button>
           </div>
-          <span className="text-blue-600 text-xs font-bold active:opacity-60 flex items-center cursor-pointer hover:underline">
-              Xem tất cả <ChevronRight className="w-4 h-4" />
-          </span>
-        </div>
-
-        <div className="flex gap-5 overflow-x-auto px-6 pb-8 snap-x mandatory no-scrollbar">
-          {services.map((service, index) => (
-            <div key={service.id} style={{ animationDelay: `${index * 100}ms` }} className="animate-fade-in-up">
-                <ServiceCard service={service} onClick={() => onSelectService(service)} />
-            </div>
-          ))}
-        </div>
       </div>
 
-      {/* Promo Banner */}
-      <div className="px-6 mb-8 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-        <div className="relative rounded-[28px] overflow-hidden shadow-lg h-40 group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&q=80&w=800" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex flex-col justify-center p-6">
-                 <div className="bg-yellow-400 text-black text-[10px] font-bold px-2 py-0.5 rounded w-fit mb-2 uppercase tracking-wide">Premium</div>
-                 <h3 className="text-white font-bold text-xl mb-1 leading-tight">Vệ sinh nhà trọn gói</h3>
-                 <p className="text-white/80 text-xs max-w-[70%] leading-relaxed">Giảm ngay 15% cho khách hàng mới. Đặt lịch ngay hôm nay!</p>
-            </div>
-        </div>
+      {/* Today's Suggestions (Auto-scroll Marquee) */}
+      <div className="mb-6 overflow-hidden py-1 relative cursor-pointer">
+          <div className="flex items-center gap-2 px-5 mb-3">
+             <div className="w-1 h-4 bg-amber-400 rounded-full"></div>
+             <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Gợi ý hôm nay</h2>
+          </div>
+          <div className="flex gap-3 animate-scroll whitespace-nowrap px-5 hover:[animation-play-state:paused]">
+              {[...services, ...services].slice(0, 8).map((s, idx) => (
+                  <div key={idx} onClick={() => onSelectService(s)} className="inline-flex items-center gap-3 bg-white p-2 pr-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow shrink-0 active:scale-95">
+                      <img src={`${s.image}&fm=webp&q=60&w=100`} className="w-10 h-10 rounded-lg object-cover" loading="lazy" />
+                      <div>
+                          <p className="text-xs font-bold text-gray-800">{s.name}</p>
+                          <p className="text-[10px] text-blue-600 font-bold">{s.priceStart.toLocaleString()}đ</p>
+                      </div>
+                  </div>
+              ))}
+          </div>
+          <style>{`
+            @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+            .animate-scroll { animation: scroll 30s linear infinite; }
+          `}</style>
       </div>
 
-      {/* AI Assistant CTA */}
-      <div className="px-6 mb-6 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-         <div 
-            onClick={() => onChangeView(ViewState.CHAT)}
-            className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-[24px] p-1 shadow-lg shadow-indigo-200 cursor-pointer active:scale-[0.98] transition-transform"
-         >
-            <div className="bg-white/10 backdrop-blur-sm rounded-[20px] p-4 flex items-center justify-between border border-white/10">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md">
-                        <Sparkles className="w-6 h-6 text-indigo-600 animate-pulse" />
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-white text-sm">Trợ lý Chuyên Giang AI</h3>
-                        <p className="text-indigo-100 text-xs">Hỏi giá, tư vấn & đặt lịch nhanh</p>
-                    </div>
-                </div>
-                <div className="bg-white/20 p-2 rounded-full">
-                   <ChevronRight className="w-5 h-5 text-white" />
-                </div>
-            </div>
-         </div>
+      {/* Categories & Main List */}
+      <div className="px-5 pb-4">
+          <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar pb-1 snap-x">
+              {categories.map((cat, idx) => (
+                  <button 
+                    key={cat.id} 
+                    onClick={() => { playSound('click'); setActiveCategory(cat.id as any); }}
+                    className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all active:scale-95 snap-center border ${
+                        activeCategory === cat.id 
+                        ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-200' 
+                        : 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'
+                    }`}
+                  >
+                      {cat.label}
+                  </button>
+              ))}
+          </div>
+
+          <div className={`grid ${searchQuery ? 'grid-cols-1 gap-3' : 'grid-flow-col auto-cols-[max-content] gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-4 -my-4 px-1'}`}>
+              {filteredServices.length > 0 ? (
+                  filteredServices.map((service, idx) => (
+                      <ServiceCard 
+                        key={service.id} 
+                        service={service} 
+                        onClick={() => onSelectService(service)} 
+                        isListView={!!searchQuery}
+                      />
+                  ))
+              ) : (
+                  <div className="col-span-full py-10 text-center">
+                      <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Search className="w-6 h-6 text-gray-400" />
+                      </div>
+                      <p className="text-gray-500 text-sm font-medium">Không tìm thấy dịch vụ nào.</p>
+                  </div>
+              )}
+          </div>
       </div>
     </div>
   );

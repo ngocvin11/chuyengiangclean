@@ -7,193 +7,99 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Chuyên Giang Premium</title>
+    <title>Chuyên Giang Clean</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+      :root {
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-bg: rgba(255, 255, 255, 0.65);
+        --premium-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+      }
+
       body {
         font-family: 'Be Vietnam Pro', sans-serif;
-        background-color: #f0f4f8;
-        -webkit-tap-highlight-color: transparent; /* Remove blue highlight on tap */
-        overscroll-behavior-y: none; /* Prevent pull-to-refresh on mobile */
+        background-color: #F8FAFC;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior-y: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
-      /* Hide scrollbar for Chrome, Safari and Opera */
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
+      
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+      .glass-premium {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--premium-shadow);
       }
-      /* Hide scrollbar for IE, Edge and Firefox */
-      .no-scrollbar {
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
+      
+      .glass-dark {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
       }
 
-      /* 3D Card Flip */
-      .perspective-1000 {
-        perspective: 1000px;
-      }
-      .transform-style-3d {
-        transform-style: preserve-3d;
-      }
-      .backface-hidden {
-        backface-visibility: hidden;
-      }
-      .rotate-y-180 {
-        transform: rotateY(180deg);
+      .text-gradient-primary {
+        background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
 
-      /* Confetti Animation */
-      .confetti {
-        position: absolute;
-        width: 10px;
-        height: 10px;
-        background-color: #f00;
-        animation: confetti-fall 3s linear infinite;
+      .card-hover-effect {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       }
-      @keyframes confetti-fall {
-        0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+      .card-hover-effect:active {
+        transform: scale(0.96);
       }
 
-      /* Skeleton Shimmer */
-      .skeleton {
-        background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+      /* Smooth loading skeleton */
+      .skeleton-shimmer {
+        background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
         background-size: 200% 100%;
-        animation: skeleton-shimmer 1.5s infinite;
-      }
-      @keyframes skeleton-shimmer {
-        0% { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
+        animation: shimmer 1.5s infinite linear;
       }
 
-      /* Ripple Effect */
-      .ripple {
-        position: relative;
-        overflow: hidden;
-        transform: translate3d(0, 0, 0);
-      }
-      .ripple::after {
-        content: "";
-        display: block;
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        top: 0;
-        left: 0;
-        pointer-events: none;
-        background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
-        background-repeat: no-repeat;
-        background-position: 50%;
-        transform: scale(10, 10);
-        opacity: 0;
-        transition: transform .5s, opacity 1s;
-      }
-      .ripple:active::after {
-        transform: scale(0, 0);
-        opacity: 0.2;
-        transition: 0s;
-      }
-
-      /* 3D Hover Card */
-      .card-3d-wrapper {
-        perspective: 1000px;
-      }
-      .card-3d {
-        transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        transform-style: preserve-3d;
-      }
-      .card-3d:hover {
-        transform: translateZ(20px) rotateX(2deg) rotateY(2deg);
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      .mask-gradient-b {
+        mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
       }
     </style>
     <script>
       tailwind.config = {
         theme: {
           extend: {
+            fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] },
             colors: {
-              primary: {
-                50: '#eff6ff',
-                100: '#dbeafe',
-                500: '#3b82f6',
-                600: '#2563eb',
-                700: '#1d4ed8',
-                800: '#1e40af',
-                900: '#1e3a8a',
-              },
-              brand: {
-                light: '#E0F2FE',
-                DEFAULT: '#0284C7',
-                dark: '#0C4A6E',
-              }
+               brand: {
+                 50: '#eff6ff',
+                 100: '#dbeafe',
+                 500: '#3b82f6',
+                 600: '#2563eb',
+                 900: '#1e3a8a',
+               }
             },
             animation: {
-              'bounce-slow': 'bounce 3s infinite',
-              'fade-in': 'fadeIn 0.5s ease-out',
-              'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
-              'shake-subtle': 'shake 2s ease-in-out infinite',
-              'pulse-action': 'pulseAction 2s infinite ease-in-out',
-              'pulse-glow-orange': 'pulseGlowOrange 3s infinite ease-in-out',
+              'fade-in': 'fadeIn 0.6s ease-out',
+              'fade-in-up': 'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              'slide-in-right': 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              'pop-in': 'popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
               'float': 'float 6s ease-in-out infinite',
-              'float-delayed': 'float 6s ease-in-out infinite 3s',
-              'shimmer': 'shimmer 2.5s infinite linear',
-              'slide-up': 'slideUp 0.5s ease-out forwards',
-              'slide-in-right': 'slideInRight 0.3s ease-out forwards',
-              'spin-slow': 'spin 8s linear infinite',
-              'gradient-xy': 'gradient-xy 15s ease infinite',
-              'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+              'shimmer': 'shimmer 2s linear infinite',
             },
             keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0' },
-                '100%': { opacity: '1' },
-              },
-              fadeInUp: {
-                '0%': { opacity: '0', transform: 'translateY(20px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              slideUp: {
-                '0%': { opacity: '0', transform: 'translateY(10px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              slideInRight: {
-                '0%': { transform: 'translateX(100%)' },
-                '100%': { transform: 'translateX(0)' },
-              },
-              shake: {
-                '0%, 100%': { transform: 'translateX(0)' },
-                '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-3px)' },
-                '20%, 40%, 60%, 80%': { transform: 'translateX(3px)' },
-              },
-              pulseAction: {
-                '0%, 100%': { transform: 'scale(1)' },
-                '50%': { transform: 'scale(1.05)' },
-              },
-              pulseGlowOrange: {
-                '0%, 100%': { boxShadow: '0 0 0 0 rgba(249, 115, 22, 0)', borderColor: '#fed7aa' },
-                '50%': { boxShadow: '0 0 15px 0 rgba(249, 115, 22, 0.4)', borderColor: '#f97316' },
-              },
-              float: {
-                '0%, 100%': { transform: 'translateY(0)' },
-                '50%': { transform: 'translateY(-15px)' },
-              },
-              shimmer: {
-                '0%': { transform: 'translateX(-100%)' },
-                '100%': { transform: 'translateX(100%)' }
-              },
-              'gradient-xy': {
-                '0%, 100%': {
-                    'background-size': '400% 400%',
-                    'background-position': 'left center'
-                },
-                '50%': {
-                    'background-size': '200% 200%',
-                    'background-position': 'right center'
-                }
-              },
-              popIn: {
-                '0%': { opacity: '0', transform: 'scale(0.8)' },
-                '100%': { opacity: '1', transform: 'scale(1)' }
-              }
+              fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+              fadeInUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+              slideInRight: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'translateX(0)' } },
+              popIn: { '0%': { opacity: '0', transform: 'scale(0.9) translateY(10px)' }, '100%': { opacity: '1', transform: 'scale(1) translateY(0)' } },
+              float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+              shimmer: { '0%': { backgroundPosition: '-1000px 0' }, '100%': { backgroundPosition: '1000px 0' } }
             }
           }
         }

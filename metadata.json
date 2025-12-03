@@ -2,6 +2,7 @@
   "name": "Chuyên Giang Clean - Dịch vụ Vệ sinh Cao cấp",
   "description": "Ứng dụng đặt lịch giặt sofa, thảm, rèm chuyên nghiệp Chuyên Giang dành cho cư dân khu đô thị cao cấp, tích hợp trợ lý AI thông minh.",
   "requestFramePermissions": [
-    "geolocation"
+    "geolocation",
+    "microphone"
   ]
 }

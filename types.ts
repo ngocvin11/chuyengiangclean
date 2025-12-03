@@ -32,11 +32,17 @@ export interface ServiceItem {
   duration?: string;
 }
 
+export interface AIAction {
+  type: 'NAVIGATE' | 'BOOK_SERVICE' | 'CALL_HOTLINE';
+  payload: any;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
   timestamp: Date;
+  action?: AIAction;
 }
 
 export interface Booking {
